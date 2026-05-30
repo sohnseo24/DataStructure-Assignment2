@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+    <title>디지털 화실 시뮬레이터 (자료구조 과제2)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .node-transition {
+            transition: all 0.25s ease-out;
+        }
+        /* 캔버스 마우스 포인터 스타일 */
+        #art-canvas {
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased" onclick="closeAllTooltips(event)">
+
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur px-6 py-4 flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-indigo-400">🎨 디지털 화실 시뮬레이터</h1>
+            <p class="text-xs text-slate-400 mt-1">자료구조 과제 2: OOP 설계 기반 인터랙티브 웹앱 및 풀사이클 배포</p>
+        </div>
+        <div class="text-right text-xs text-slate-400">
+            <span class="bg-indigo-950 text-indigo-300 px-3 py-1 rounded-full font-semibold border border-indigo-800">Option B + Polymorphic Canvas</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 relative">
+        
+        <section class="lg:col-span-6 bg-slate-900 border-2 border-slate-700 rounded-2xl p-6 shadow-2xl flex flex-col justify-between gap-6 relative">
+            <div class="relative">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <span class="p-1.5 bg-indigo-600 rounded-lg text-white text-sm">👁️</span>
+                        미술 도구 클래스 상속 구조 (UML 시각화)
+                    </h2>
+                    <span class="text-xs text-slate-500">노드를 클릭하여 도구를 선택하세요</span>
+                </div>
+
+                <div class="flex flex-col items-center my-2 relative">
+                    
+                    <div onclick="toggleTooltip(event, 'adt-tooltip')" class="bg-slate-800 border-2 border-amber-400 p-3 rounded-xl w-52 text-center shadow-lg cursor-help hover:bg-slate-700/60 transition-colors relative z-30">
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-400 font-mono">«Abstract ADT» 💡</div>
+                        <div class="font-extrabold text-sm text-white">ArtToolADT</div>
+                        <div class="text-[10px] text-slate-300 border-t border-slate-600 mt-2 pt-1.5 text-left font-mono space-y-0.5">
+                            <div>• brand, size, tool_type</div>
+                            <div>• draw()</div>
+                        </div>
+
+                        <div id="adt-tooltip" class="hidden absolute left-56 top-0 w-64 bg-slate-950 border border-amber-400 text-left p-3 rounded-xl shadow-2xl z-50 font-sans space-y-2">
+                            <h4 class="text-xs font-black text-amber-400 font-mono">«Abstract Specification»</h4>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                파이썬 <span class="text-white font-mono bg-slate-800 px-1 rounded">abc.ABC</span> 설계 원형입니다. 도구들이 필수적으로 보유해야 할 데이터 명세와 공통 추상 메서드 원형을 규격화합니다.
+                            </p>
+                            <div class="border-t border-slate-800 pt-1">
+                                <span class="text-[10px] font-bold text-indigo-400 font-mono">• draw()</span>
+                                <p class="text-[10px] text-slate-400 leading-normal">구체 인스턴스의 하위 세부 연산 타입을 은닉화하고, 동일 메시지 수신 규격을 강제하는 다형성 인터페이스 계약의 뼈대입니다.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-1 h-8 bg-indigo-500"></div>
+
+                    <div onclick="toggleTooltip(event, 'base-tooltip')" class="bg-slate-800 border-2 border-indigo-400 p-3 rounded-xl w-56 text-center shadow-lg cursor-help hover:bg-slate-700/60 transition-colors relative z-20">
+                        <div class="text-[10px] uppercase tracking-wider font-extrabold text-indigo-400 font-mono">«Base Class» 💡</div>
+                        <div class="font-extrabold text-sm text-white">BaseTool</div>
+                        <div class="text-[10px] text-indigo-200 border-t border-indigo-900 mt-2 pt-1.5 text-left font-mono space-y-0.5">
+                            <div>+ describe()</div>
+                            <div>+ draw(mode, color)</div>
+                        </div>
+
+                        <div id="base-tooltip" class="hidden absolute left-60 top-0 w-64 bg-slate-950 border border-indigo-400 text-left p-3 rounded-xl shadow-2xl z-50 font-sans space-y-2">
+                            <h4 class="text-xs font-black text-indigo-400 font-mono">«Base Class Implementation»</h4>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                추상 스펙을 최초로 상속받아 인스턴스 전용 private 필드 변수들을 은닉화(Encapsulation)하고 안전한 Setters 유효성 안전망을 구축한 뼈대 구현체 클래스입니다.
+                            </p>
+                            <div class="border-t border-slate-800 pt-1 space-y-1">
+                                <div>
+                                    <span class="text-[10px] font-bold text-amber-400 font-mono">+ describe()</span>
+                                    <p class="text-[10px] text-slate-400">인스턴스가 가진 은닉 정보(브랜드, 규격)의 상태 스냅샷을 Stdout에 가상 프린트하는 공통 정보 은닉 연산입니다.</p>
+                                </div>
+                                <div class="border-t border-slate-900 pt-1">
+                                    <span class="text-[10px] font-bold text-emerald-400 font-mono">+ draw(mode, color)</span>
+                                    <p class="text-[10px] text-slate-400">오버로딩 대안 분기를 내포하며, 하위 자식이 연산을 갖지 않을 때 부모 레벨에서 기본 처리를 대신 수임하는 폴백(Fallback) 보장 인터페이스입니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-md border-t-4 border-indigo-500 h-4 relative mt-0">
+                        <div class="absolute left-1/2 -top-4 w-1 h-4 bg-indigo-500"></div>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-2 w-full -mt-2">
+                        <button onclick="selectTool('Pencil', '스테들러', 'HB')" id="node-Pencil" class="node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md">
+                            <div class="text-xl mb-1">✏️</div>
+                            <div class="font-extrabold text-xs text-white">Pencil</div>
+                        </button>
+                        <button onclick="selectTool('OilBrush', '화홍', '12호')" id="node-OilBrush" class="node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md">
+                            <div class="text-xl mb-1">🖌️</div>
+                            <div class="font-extrabold text-xs text-white">OilBrush</div>
+                        </button>
+                        <button onclick="selectTool('PaletteKnife', '홀베인', '3호')" id="node-PaletteKnife" class="node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md">
+                            <div class="text-xl mb-1">🔪</div>
+                            <div class="font-extrabold text-xs text-white">Knife</div>
+                        </button>
+                        <button onclick="selectTool('Marker', '신한', 'Broad')" id="node-Marker" class="node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md">
+                            <div class="text-xl mb-1">✒️</div>
+                            <div class="font-extrabold text-xs text-white">Marker</div>
+                        </button>
+                        <button onclick="selectTool('SprayCan', '몬타나', 'Standard')" id="node-SprayCan" class="node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md">
+                            <div class="text-xl mb-1">💨</div>
+                            <div class="font-extrabold text-xs text-white">Spray</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                    <span>📊</span> Polymorphic Call Dashboard (실시간 동적 바인딩 카운터)
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono">
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">BaseTool</div><div id="count-Base" class="text-sm font-extrabold text-amber-400">0</div></div>
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">Pencil</div><div id="count-Pencil" class="text-sm font-extrabold text-white">0</div></div>
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">OilBrush</div><div id="count-OilBrush" class="text-sm font-extrabold text-white">0</div></div>
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">Knife</div><div id="count-Knife" class="text-sm font-extrabold text-white">0</div></div>
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">Marker</div><div id="count-Marker" class="text-sm font-extrabold text-white">0</div></div>
+                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800/60"><div class="text-[10px] text-slate-400 font-bold">SprayCan</div><div id="count-Spray" class="text-sm font-extrabold text-white">0</div></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/40 border border-slate-800 rounded-xl p-4">
+                <div class="text-xs font-bold text-emerald-400 mb-2 flex items-center gap-1"><span>🎛️</span> 도구 아규먼트 조절</div>
+                <div id="no-tool-message" class="text-center py-4 text-xs text-slate-500 italic">도구를 선택하면 컨트롤러가 활성화됩니다.</div>
+                
+                <div id="controller-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">그리기 모드 (mode)</label>
+                            <select id="input-mode" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="line">line (기본 선 긋기)</option>
+                                <option value="fill">fill (면 채우기/특화 동작)</option>
+                                <option value="invalid">없는 모드 강제 입력 (부모 클래스 예외 처리 테스트)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">선택 색상 (color)</label>
+                            <select id="input-color" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="black">⚫ Black</option>
+                                <option value="#2563eb">🔵 Blue</option>
+                                <option value="#dc2626">🔴 Red</option>
+                                <option value="#ca8a04">🟡 Yellow</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-between">
+                        <div class="text-[11px] text-slate-300 bg-slate-900 p-2.5 rounded border border-slate-700 font-mono space-y-1">
+                            <div>Tool: <span id="info-type" class="text-white font-bold">-</span></div>
+                            <div>Brand: <span id="info-brand" class="text-indigo-400 font-bold">-</span></div>
+                            <div>Size: <span id="info-size" class="text-emerald-400 font-bold">-</span></div>
+                        </div>
+                        <div id="spray-distance-wrapper" class="hidden mt-2">
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>스프레이 분사 거리 (distance)</span>
+                                <span id="distance-value" class="text-amber-400 font-bold">15cm</span>
+                            </div>
+                            <input type="range" id="input-distance" min="5" max="40" value="15" oninput="updateDistanceDisplay(this.value)" class="w-full accent-indigo-500 bg-slate-900 h-1 rounded appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-6 flex flex-col gap-6">
+            
+            <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                        <span class="text-indigo-400">🎨</span> 디지털 화실 캔버스 (마우스로 그려보세요!)
+                    </h2>
+                    <button onclick="clearCanvas()" class="text-[10px] text-white bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded cursor-pointer font-bold">Reset Canvas</button>
+                </div>
+
+                <div class="bg-white border border-slate-800 rounded-xl overflow-hidden shadow-inner h-64 relative">
+                    <canvas id="art-canvas" class="w-full h-full block bg-stone-50"></canvas>
+                    <div id="canvas-overlay-msg" class="absolute inset-0 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center text-xs text-slate-300 font-bold">
+                        👈 먼저 왼쪽 상단의 트리를 보고 상속받을 도구 노드를 클릭해 주세요!
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col min-h-[180px]">
+                <div class="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Stdout Console (런타임 동적 바인딩 가상 머신 트레이스)
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex-1 font-mono text-[11px] text-emerald-400 space-y-2 overflow-y-auto max-h-[180px]" id="canvas-log">
+                    <div class="text-slate-600 italic">// 상단의 도구 노드를 선택하고 그림을 그리면 함수 호출 로그가 찍힙니다...</div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        let currentSelectedTool = null;
+        let defaultBrand = "";
+        let defaultSize = "";
+        
+        const callCounters = { Base: 0, Pencil: 0, OilBrush: 0, Knife: 0, Marker: 0, Spray: 0 };
+
+        const canvas = document.getElementById('art-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function initCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', initCanvas);
+        setTimeout(initCanvas, 100);
+
+        // 플로팅 브리핑 가젯 제어 함수 (설명창 토글)
+        function toggleTooltip(event, id) {
+            event.stopPropagation(); // 바깥 클릭 닫기 이벤트 간섭 차단
+            const target = document.getElementById(id);
+            const isHidden = target.classList.contains('hidden');
+            
+            // 모든 툴팁 일단 다 닫기
+            document.getElementById('adt-tooltip').classList.add('hidden');
+            document.getElementById('base-tooltip').classList.add('hidden');
+            
+            // 누른 것만 열기
+            if (isHidden) {
+                target.classList.remove('hidden');
+            }
+        }
+
+        // 설명창 바깥 빈 공간 누르면 자동으로 창을 다 닫아주는 안전장치 함수
+        function closeAllTooltips(event) {
+            document.getElementById('adt-tooltip').classList.add('hidden');
+            document.getElementById('base-tooltip').classList.add('hidden');
+        }
+
+        function selectTool(toolName, brand, size) {
+            currentSelectedTool = toolName;
+            defaultBrand = brand;
+            defaultSize = size;
+
+            const nodes = ['Pencil', 'OilBrush', 'PaletteKnife', 'Marker', 'SprayCan'];
+            nodes.forEach(name => {
+                const el = document.getElementById(`node-${name}`);
+                el.className = "node-transition bg-slate-800 border-2 border-slate-600 p-2.5 rounded-xl text-center hover:border-indigo-400 hover:bg-slate-700 cursor-pointer focus:outline-none shadow-md";
+            });
+            
+            const activeNode = document.getElementById(`node-${toolName}`);
+            activeNode.className = "node-transition bg-indigo-600 border-4 border-white text-white p-2.5 rounded-xl text-center scale-105 cursor-pointer focus:outline-none shadow-2xl font-black ring-4 ring-indigo-500/50";
+
+            document.getElementById('no-tool-message').classList.add('hidden');
+            document.getElementById('controller-panel').classList.remove('hidden');
+            document.getElementById('canvas-overlay-msg').classList.add('hidden');
+
+            document.getElementById('info-type').innerText = getToolKoreanName(toolName);
+            document.getElementById('info-brand').innerText = brand;
+            document.getElementById('info-size').innerText = size;
+
+            document.getElementById('input-mode').value = 'line';
+
+            if (toolName === 'SprayCan') {
+                document.getElementById('spray-distance-wrapper').classList.remove('hidden');
+                updateDistanceDisplay(document.getElementById('input-distance').value);
+            } else {
+                document.getElementById('spray-distance-wrapper').classList.add('hidden');
+            }
+
+            const virtualAddress = "0x" + Math.floor(Math.random() * 16777215).toString(16).toUpperCase();
+            logToCanvas(`<span class="text-indigo-400 font-bold font-mono">[VIRTUAL MACHINE]:</span> New object <span class="text-white bg-indigo-950 px-1.5 py-0.5 rounded border border-indigo-800 font-bold">${toolName}</span> instance allocated successfully at memory address <span class="text-amber-400 font-bold">${virtualAddress}</span>.`, true);
+        }
+
+        function getToolKoreanName(name) {
+            if(name === 'Pencil') return '연필';
+            if(name === 'OilBrush') return '유화 붓';
+            if(name === 'PaletteKnife') return '나이프';
+            if(name === 'Marker') return '마커펜';
+            if(name === 'SprayCan') return '스프레이';
+            return '도구';
+        }
+
+        function updateDistanceDisplay(val) {
+            document.getElementById('distance-value').innerText = `${val}cm`;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!currentSelectedTool) return;
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+            executePolymorphicStroke(lastX, lastY, true);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing || !currentSelectedTool) return;
+            const rect = canvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            executePolymorphicStroke(currentX, currentY, false);
+
+            lastX = currentX;
+            lastY = currentY;
+        });
+
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+        function executePolymorphicStroke(x, y, isClickEvent) {
+            const mode = document.getElementById('input-mode').value;
+            const color = document.getElementById('input-color').value;
+            let logText = "";
+            let callMeta = ""; 
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 1.0;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (mode === 'invalid') {
+                callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Parent Fallback Invoked`;
+                logText = baseToolFallback(mode, color, x, y);
+                if (isClickEvent || Math.random() < 0.06) {
+                    logToCanvas(`<div class="bg-slate-900 border border-slate-800 px-2 py-1 rounded text-[10px] text-indigo-300 font-mono tracking-wide mb-1">${callMeta}</div><div class="text-emerald-400 pl-1 font-bold">&gt; ${logText}</div>`);
+                }
+                return;
+            }
+
+            switch (currentSelectedTool) {
+                case 'Pencil':
+                    if (mode === 'line') {
+                        ctx.lineWidth = 1.2;
+                        if (color === 'black' || color === 'black') ctx.strokeStyle = '#555555';
+                        drawLine(lastX, lastY, x, y);
+                        callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Overridden Pencil::draw() Called`;
+                        logText = `[${defaultBrand} 연필]-${defaultSize}규격의 심으로 섬세한 스케치를 합니다.`;
+                        updateCounter('Pencil');
+                    } else {
+                        callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Parent Fallback Invoked`;
+                        logText = baseToolFallback(mode, color, x, y);
+                    }
+                    break;
+
+                case 'OilBrush':
+                    if (mode === 'fill') {
+                        ctx.lineWidth = 24;
+                        ctx.globalAlpha = 0.4;
+                        drawLine(lastX, lastY, x, y);
+                        callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Overridden OilBrush::draw() Called`;
+                        logText = `[${defaultBrand} 유화 붓]-${getColorName(color)} 물감을 듬뿍 묻혀 입체감 있게 칠합니다.`;
+                        updateCounter('OilBrush');
+                    } else {
+                        callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Parent Fallback Invoked`;
+                        logText = baseToolFallback(mode, color, x, y);
+                    }
+                    break;
+
+                case 'PaletteKnife':
+                    callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Overridden PaletteKnife::draw() Called`;
+                    if (mode === 'line') {
+                        ctx.globalAlpha = 0.75;
+                        ctx.fillRect(x - 14, y - 4, 28, 8);
+                        logText = `[${defaultBrand} 나이프]-캔버스 위의 물감을 날카롭게 긁어내 질감을 만듭니다.`;
+                    } else {
+                        ctx.globalAlpha = 0.85;
+                        ctx.fillRect(x - 8, y - 16, 16, 32);
+                        logText = `[${defaultBrand} 나이프]-${getColorName(color)} 물감을 펴 발라 거친 마티에르 효과를 줍니다.`;
+                    }
+                    updateCounter('Knife');
+                    break;
+
+                case 'Marker':
+                    callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Overridden Marker::draw() Called`;
+                    ctx.lineCap = 'square';
+                    if (mode === 'fill') {
+                        ctx.lineWidth = 20;
+                        ctx.globalAlpha = 0.25;
+                        drawLine(lastX, lastY, x, y);
+                        logText = `[${defaultBrand} 마커]-${getColorName(color)}색이 종이에 부드럽게 스며들며 번집니다.`;
+                    } else {
+                        ctx.lineWidth = 7;
+                        ctx.globalAlpha = 0.95;
+                        drawLine(lastX, lastY, x, y);
+                        logText = `[${defaultBrand} 마커]-일정한 굵기의 선명한 라인을 그립니다.`;
+                    }
+                    updateCounter('Marker');
+                    break;
+
+                case 'SprayCan':
+                    const distance = parseInt(document.getElementById('input-distance').value);
+                    const density = 30; 
+                    const radius = distance * 0.8; 
+                    ctx.globalAlpha = Math.max(0.1, 1 - (distance / 50)); 
+
+                    for (let i = 0; i < density; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const r = Math.random() * radius;
+                        const particleX = x + Math.cos(angle) * r;
+                        const particleY = y + Math.sin(angle) * r;
+                        ctx.fillRect(particleX, particleY, 1.5, 1.5);
+                    }
+
+                    callMeta = `[Polymorphic Route] ArtToolADT::draw() -> BaseTool::draw() -> Overridden SprayCan::draw() Called`;
+                    if (distance > 20) {
+                        logText = `[${defaultBrand} 스프레이]-멀리서 분사하여 ${getColorName(color)} 입자가 곱게 퍼집니다.`;
+                    } else {
+                        logText = `[${defaultBrand} 스프레이]-가까이서 분사하여 ${getColorName(color)} 그라데이션이 진하게 생깁니다.`;
+                    }
+                    updateCounter('Spray');
+                    break;
+            }
+
+            if (isClickEvent || Math.random() < 0.06) {
+                logToCanvas(`<div class="bg-slate-900 border border-slate-800 px-2 py-1 rounded text-[10px] text-indigo-300 font-mono tracking-wide mb-1">${callMeta}</div><div class="text-emerald-400 pl-1 font-bold">&gt; ${logText}</div>`);
+            }
+        }
+
+        function baseToolFallback(mode, color, x, y) {
+            updateCounter('Base');
+            const koreanType = getToolKoreanName(currentSelectedTool);
+            
+            if (mode === 'invalid') {
+                ctx.lineWidth = 4;
+                ctx.globalAlpha = 1.0;
+                drawLine(lastX, lastY, x, y);
+                return `경고: ${mode}는 없는 모드입니다. 기본 선긋기를 수행합니다. [${defaultBrand} ${koreanType}]-${getColorName(color)}으로 선을 긋습니다. (BaseTool 기능 호출됨)`;
+            }
+            
+            ctx.lineWidth = 14;
+            ctx.globalAlpha = 0.8;
+            drawLine(lastX, lastY, x, y);
+            return `[${defaultBrand} ${koreanType}]-${getColorName(color)}으로 ${mode === 'fill' ? '면을 채웁니다' : '선을 긋습니다'}. (자식에 해당 연산이 없어 부모 원형 클래스 함수로 Fallback)`;
+        }
+
+        function drawLine(x1, y1, x2, y2) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        function updateCounter(key) {
+            callCounters[key]++;
+            document.getElementById(`count-${key}`).innerText = callCounters[key];
+        }
+
+        function getColorName(hex) {
+            if(hex === 'black') return 'Black';
+            if(hex === '#2563eb') return 'Blue';
+            if(hex === '#dc2626') return 'Red';
+            if(hex === '#ca8a04') return 'Yellow';
+            return hex;
+        }
+
+        function logToCanvas(htmlContent, forceClear = false) {
+            const logBox = document.getElementById('canvas-log');
+            if (logBox.innerHTML.includes('// 상단의 도구') || forceClear) {
+                logBox.innerHTML = '';
+            }
+            const div = document.createElement('div');
+            div.className = "py-1.5 border-b border-slate-900/40";
+            div.innerHTML = htmlContent;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            logToCanvas(`<span class="text-amber-500 font-mono">[SYSTEM]:</span> 가상 도구 도화지 캔버스가 초기화되었습니다.`, true);
+        }
+    </script>
+</body>
+</html>
